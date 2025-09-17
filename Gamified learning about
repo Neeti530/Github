@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Gamified Learning Quiz</title>
+    <style>
+        body {
+            background: #f0fbff;
+            font-family: Arial, sans-serif;
+        }
+        main {
+            max-width: 450px;
+            margin: 40px auto;
+            padding: 24px;
+            background: #fff;
+            border-radius: 10px;
+            box-shadow: 0 0 12px rgba(165,202,240,0.2);
+        }
+        h1 { color: #28a7e3; }
+        .game-details-container { margin-bottom: 16px; }
+        .game-question-container { margin-bottom: 20px; }
+        .game-options-container {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .next-button-container {
+            margin-top: 24px;
+            text-align: right;
+        }
+        .modal-container {
+            display: none; 
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.4);
+            justify-content: center;
+            align-items: center;
+        }
+        .modal-content-container {
+            background: #fff;
+            padding: 24px;
+            border-radius: 14px;
+            box-shadow: 0 0 14px #2196f3;
+            text-align: center;
+        }
+        .option input[type="radio"] {
+            margin-right: 8px;
+        }
+    </style>
+</head>
+<body onload="NextQuestion(0)">
+    <main>
+        <!-- End Quiz Modal -->
+        <div class="modal-container" id="score-modal">
+            <div class="modal-content-container">
+                <h1>Congratulations, Quiz Completed!</h1>
+                <div class="grade-details">
+                    <p>Attempts: <span id="attempts"></span></p>
+                    <p>Wrong Answers: <span id="wrong-answers"></span></p>
+                    <p>Right Answers: <span id="right-answers"></span></p>
+                    <p>Grade: <span id="grade-percentage"></span>%</p>
+                    <p><span id="remarks"></span></p>
+                </div>
+                <div class="modal-button-container">
+                    <button onclick="closeScoreModal()">Restart</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="game-quiz-container">
+            <div class="game-details-container">
+                <h1>Score: <span id="player-score">0</span> / <span id="total-questions"></span></h1>
+                <h1>Question: <span id="question-number">1</span> / <span id="total-questions"></span></h1>
+            </div>
+            <div class="game-question-container">
+                <h1 id="display-question">Loading...</h1>
+            </div>
+            <div class="game-options-container">
+                <label class="option">
+                    <input type="radio" name="option" id="option-one" value="optionA">
+                    <span id="option-one-label"></span>
+                </label>
+                <label class="option">
+                    <input type="radio" name="option" id="option-two" value="optionB">
+                    <span id="option-two-label"></span>
+                </label>
+                <label class="option">
+                    <input type="radio" name="option" id="option-three" value="optionC">
+                    <span id="option-three-label"></span>
+                </label>
+                <label class="option">
+                    <input type="radio" name="option" id="option-four" value="optionD">
+                    <span id="option-four-label"></span>
+                </label>
+            </div>
+            <div class="next-button-container">
+                <button onclick="handleNextQuestion()">Next Question</button>
+            </div>
+        </div>
+    </main>
+    <script>
+        const questions = [
+            {
+                question: "What is the capital of India?",
+                options: ["Delhi", "Mumbai", "Chennai", "Kolkata"],
+                answer: "Delhi"
+            },
+            {
+                question: "What is 5 x 7?",
+                options: ["35", "25", "57", "75"],
+                answer: "35"
+            },
+            {
+                question: "Who wrote 'Panchatantra'?",
+                options: ["Vishnu Sharma", "Rabindranath Tagore", "Kalidas", "Chetan Bhagat"],
+                answer: "Vishnu Sharma"
+            },
+            {
+                question: "Which is the largest planet?",
+                options: ["Earth", "Mars", "Jupiter", "Saturn"],
+                answer: "Jupiter"
+            },
+            {
+                question: "What is water's chemical formula?",
+                options: ["CO2", "O2", "H2O", "NaCl"],
+                answer: "H2O"
+            }
+            // Add more questions as needed for broader age group
+        ];
+        let currentQuestion = 0, score = 0, attempts = 0, wrongAnswers = 0;
+        document.getElementById("total-questions").textContent = questions.length;
+
+        function NextQuestion(idx) {
+            document.getElementById("display-question").textContent = questions[idx].question;
+            document.getElementById("option-one-label").textContent = questions[idx].options[0];
+            document.getElementById("option-two-label").textContent = questions[idx].options[1];
+            document.getElementById("option-three-label").textContent = questions[idx].options[2];
+            document.getElementById("option-four-label").textContent = questions[idx].options[3];
+            document.getElementById("question-number").textContent = idx+1;
+            Array.from(document.querySelectorAll('input[name="option"]')).forEach(el => el.checked = false);
+        }
+
+        function handleNextQuestion() {
+            const options = document.getElementsByName("option");
+            let selected = null;
+            for (const opt of options) {
+                if (opt.checked) selected = opt.nextSibling.textContent;
+            }
+            if (selected == null) {
+                alert("Pick an option!");
+                return;
+            }
+            attempts++;
+            if (selected === questions[currentQuestion].answer) {
+                score++;
+            } else {
+                wrongAnswers++;
+            }
+            document.getElementById("player-score").textContent = score;
+            currentQuestion++;
+            if (currentQuestion >= questions.length) {
+                showScoreModal();
+            } else {
+                NextQuestion(currentQuestion);
+            }
+        }
+
+        function showScoreModal() {
+            document.getElementById("attempts").textContent = attempts;
+            document.getElementById("right-answers").textContent = score;
+            document.getElementById("wrong-answers").textContent = wrongAnswers;
+            let grade = Math.round((score / questions.length) * 100);
+            document.getElementById("grade-percentage").textContent = grade;
+            document.getElementById("remarks").textContent = grade > 60 ? "Great job!" : "Try again!";
+            document.getElementById("score-modal").style.display = "flex";
+        }
+
+        function closeScoreModal() {
+            document.getElementById("score-modal").style.display = "none";
+            currentQuestion = 0; score = 0; attempts = 0; wrongAnswers = 0;
+            document.getElementById("player-score").textContent = score;
+            NextQuestion(currentQuestion);
+        }
+    </script>
+</body>
+</html>
